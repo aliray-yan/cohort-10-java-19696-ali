@@ -62,6 +62,10 @@
     </logger>
     <logger name="com.contactmanager" level="${APP_LOG_LEVEL:-INFO}"/>
 
+    <!-- Logs raw database messages, which contain the conflicting email or phone number. The same exception still
+         reaches GlobalExceptionHandler, which logs conflicts without personal data. -->
+    <logger name="org.hibernate.engine.jdbc.spi.SqlExceptionHelper" level="OFF"/>
+
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="FILE"/>

@@ -66,6 +66,17 @@ class AuthControllerTest {
     }
 
     @Test
+    void registerTreatsABlankPhoneAsNotProvided() throws Exception {
+        when(authService.register(any(RegisterRequest.class))).thenReturn(authResponse());
+        RegisterRequest request = new RegisterRequest("Ali", "Khan", "ali@example.com", " ", "Passw0rd!");
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     void registerValidatesTheBody() throws Exception {
         RegisterRequest invalid = new RegisterRequest("", "Khan", "not-an-email", "abc", "short");
 

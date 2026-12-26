@@ -1,5 +1,7 @@
 package com.contactmanager.integration;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -7,14 +9,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.contactmanager.entity.User;
+import com.contactmanager.repository.UserRepository;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
 /** Registration, login, token handling, profile and password change - through the real security chain. */
+@ExtendWith(OutputCaptureExtension.class)
 class AuthenticationFlowTest extends AbstractIntegrationTest {
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Test
     void protectedEndpointsRequireAValidToken() throws Exception {
@@ -68,6 +81,18 @@ class AuthenticationFlowTest extends AbstractIntegrationTest {
                 + "\",\"password\":\"" + PASSWORD + "\"}";
         mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict());
+    }
+
+    /** Two simultaneous registrations can both pass the duplicate check; the database then rejects the second. */
+    @Test
+    void databaseConflictsDoNotLogTheEmailAddress(CapturedOutput output) throws Exception {
+        String email = uniqueEmail();
+        register(email);
+        User duplicate = new User("Other", "Person", email, null, "hash");
+
+        assertThatThrownBy(() -> userRepository.saveAndFlush(duplicate))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(output).doesNotContainIgnoringCase(email);
     }
 
     @Test

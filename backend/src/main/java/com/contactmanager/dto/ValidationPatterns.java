@@ -4,7 +4,7 @@ package com.contactmanager.dto;
 public final class ValidationPatterns {
 
     /** Optional phone number used at registration (blank allowed). */
-    public static final String OPTIONAL_PHONE = "^(|\\+?[0-9\\s\\-()]{7,25})$";
+    public static final String OPTIONAL_PHONE = "^(\\s*|\\+?[0-9\\s\\-()]{7,25})$";
 
     /** Mandatory phone number stored on a contact. */
     public static final String CONTACT_PHONE = "^\\+?[0-9\\s\\-()]{7,25}$";

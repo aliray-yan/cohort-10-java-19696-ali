@@ -9,6 +9,8 @@
      1. Run this script, e.g.   sqlcmd -S localhost -U sa -I -b -i database/schema.sql
         (-I enables QUOTED_IDENTIFIER, -b exits on SQL errors, and omitting -P prompts for the password)
      2. Start the API with     JPA_DDL_AUTO=none
+     Flyway still runs at startup and needs permission to change the schema. If the API's login must not have it,
+     also set SPRING_FLYWAY_ENABLED=false and run the scripts in backend/src/main/resources/db/migration yourself.
    ============================================================================ */
 
 SET QUOTED_IDENTIFIER ON;
